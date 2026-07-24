@@ -1,0 +1,25 @@
+const { expect } = require("chai");
+const { ethers } = require("hardhat");
+
+describe("Memo", function () {
+  it("stores and emits posted memos", async function () {
+    const [signer] = await ethers.getSigners();
+    const Memo = await ethers.getContractFactory("Memo");
+    const memo = await Memo.deploy();
+    await memo.waitForDeployment();
+
+    await expect(memo.postMemo("hello robinhood chain"))
+      .to.emit(memo, "MemoPosted")
+      .withArgs(signer.address, "hello robinhood chain", anyValue());
+
+    expect(await memo.entryCount()).to.equal(1n);
+    const entry = await memo.getEntry(0);
+    expect(entry.message).to.equal("hello robinhood chain");
+  });
+});
+
+// Small helper since chai's anyValue matcher needs an explicit import
+// in some hardhat-toolbox versions.
+function anyValue() {
+  return require("@nomicfoundation/hardhat-chai-matchers/withArgs").anyValue;
+}
